@@ -9,6 +9,7 @@
 #define RELEASE(...) __attribute__((release_capability(__VA_ARGS__)))
 #define REQUIRES(...) __attribute__((requires_capability(__VA_ARGS__)))
 #define ACQUIRED_BEFORE(...) __attribute__((acquired_before(__VA_ARGS__)))
+#define NO_THREAD_SAFETY_ANALYSIS __attribute__((no_thread_safety_analysis))
 
 // Dummy TSA mutex struct - empty but supports CAPABILITY annotation
 typedef struct CAPABILITY("mutex") {
@@ -24,11 +25,11 @@ static tsa_mutex_t* mutex_b = (tsa_mutex_t*)&posix_mutex_b;
 static tsa_mutex_t* mutex_a ACQUIRED_BEFORE(mutex_b) = (tsa_mutex_t*)&posix_mutex_a;
 
 // Wrapper functions for TSA-safe mutex operations
-void tsa_lock(tsa_mutex_t* mutex) ACQUIRE(mutex) {
+void tsa_lock(tsa_mutex_t* mutex) ACQUIRE(mutex) NO_THREAD_SAFETY_ANALYSIS {
     pthread_mutex_lock((pthread_mutex_t*)mutex);
 }
 
-void tsa_unlock(tsa_mutex_t* mutex) RELEASE(mutex) {
+void tsa_unlock(tsa_mutex_t* mutex) RELEASE(mutex) NO_THREAD_SAFETY_ANALYSIS {
     pthread_mutex_unlock((pthread_mutex_t*)mutex);
 }
 
@@ -40,36 +41,36 @@ static int shared_data_b = 0;
 void correct_locking_order(void) {
     tsa_lock(mutex_a);  // Lock A first
     shared_data_a++;
-    printf("Thread %lu: locked A, data_a = %d\n", pthread_self(), shared_data_a);
+    printf("Thread %p: locked A, data_a = %d\n", (void*)pthread_self(), shared_data_a);
     
     tsa_lock(mutex_b);  // Then lock B
     shared_data_b++;
-    printf("Thread %lu: locked B, data_b = %d\n", pthread_self(), shared_data_b);
+    printf("Thread %p: locked B, data_b = %d\n", (void*)pthread_self(), shared_data_b);
     
     // Some work with both resources
     usleep(1000);
     
     tsa_unlock(mutex_b); // Unlock in reverse order
     tsa_unlock(mutex_a);
-    printf("Thread %lu: unlocked both\n", pthread_self());
+    printf("Thread %p: unlocked both\n", (void*)pthread_self());
 }
 
 // INCORRECT: Violates locking order (B before A) - TSA should warn
 void incorrect_locking_order(void) {
     tsa_lock(mutex_b);  // Lock B first - WRONG ORDER!
     shared_data_b++;
-    printf("Thread %lu: locked B, data_b = %d\n", pthread_self(), shared_data_b);
+    printf("Thread %p: locked B, data_b = %d\n", (void*)pthread_self(), shared_data_b);
     
     tsa_lock(mutex_a);  // Then lock A - TSA WARNING HERE
     shared_data_a++;
-    printf("Thread %lu: locked A, data_a = %d\n", pthread_self(), shared_data_a);
+    printf("Thread %p: locked A, data_a = %d\n", (void*)pthread_self(), shared_data_a);
     
     // Some work with both resources
     usleep(1000);
     
     tsa_unlock(mutex_a);
     tsa_unlock(mutex_b);
-    printf("Thread %lu: unlocked both\n", pthread_self());
+    printf("Thread %p: unlocked both\n", (void*)pthread_self());
 }
 
 // Function that requires both locks to be held
