@@ -10,11 +10,10 @@ project(tsa_test)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_C_STANDARD 11)
 
-# Original C++ target
-add_executable(tsa_test main.cpp)
-
 # Thread Safety Analysis C example
-add_executable(tsa_locking_order tsa_locking_order.c)
+add_executable(tsa_locking_order
+        tsa_locking_order.c
+)
 
 # Enable Thread Safety Analysis warnings for Clang
 if(CMAKE_C_COMPILER_ID MATCHES "Clang")
