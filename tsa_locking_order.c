@@ -38,12 +38,14 @@ void correct_locking_order(void) {
     printf("Thread %p: locked A, data_a = %d\n", (void*)pthread_self(), shared_data_a);
     
     tsa_lock(mutex_b);  // Then lock B
+    tsa_lock(mutex_a);  // Lock A again
     shared_data_b++;
     printf("Thread %p: locked B, data_b = %d\n", (void*)pthread_self(), shared_data_b);
     
     // Some work with both resources
     usleep(1000);
     
+    tsa_unlock(mutex_a);  // Lock A again
     tsa_unlock(mutex_b); // Unlock in reverse order
     tsa_unlock(mutex_a);
     tsa_unlock(mutex_a);
