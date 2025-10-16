@@ -5,7 +5,7 @@
 #include "tsa.h"
 
 // Dummy TSA mutex struct - empty but supports CAPABILITY annotation
-typedef struct REENTRANT_CAPABILITY("mutex") {
+typedef struct CAPABILITY("mutex") REENTRANT_CAPABILITY {
     // Empty struct - the pthread_mutex_t will be typecast to this
 } tsa_mutex_t;
 
@@ -33,6 +33,7 @@ static int shared_data_b = 0;
 // CORRECT: Respects locking order (A before B)
 void correct_locking_order(void) {
     tsa_lock(mutex_a);  // Lock A first
+    tsa_lock(mutex_a);  // Lock A again
     shared_data_a++;
     printf("Thread %p: locked A, data_a = %d\n", (void*)pthread_self(), shared_data_a);
     
@@ -44,6 +45,7 @@ void correct_locking_order(void) {
     usleep(1000);
     
     tsa_unlock(mutex_b); // Unlock in reverse order
+    tsa_unlock(mutex_a);
     tsa_unlock(mutex_a);
     printf("Thread %p: unlocked both\n", (void*)pthread_self());
 }
