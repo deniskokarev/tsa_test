@@ -1,0 +1,65 @@
+# Build directories
+build/
+cmake-build-*/
+*.build/
+
+# Compiled binaries
+*.exe
+*.out
+*.app
+tsa_test
+tsa_locking_order
+
+# Object files
+*.o
+*.obj
+*.ko
+*.elf
+
+# Archives
+*.a
+*.lib
+*.so
+*.dylib
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps/
+
+# Makefiles (when using CMake)
+Makefile
+*.make
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
+# Temporary files
+*.tmp
+*.temp
+
+# Log files
+*.log
+
+# Debug symbols
+*.dSYM/
+*.pdb
+
+# Testing
+Testing/
+
+# Ninja build files
+build.ninja
+.ninja_deps
+.ninja_log
