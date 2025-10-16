@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.31)
 
 # if want to use LLVM/Clang from Homebrew
-#execute_process(COMMAND brew --prefix llvm OUTPUT_VARIABLE LLVM_PREFIX OUTPUT_STRIP_TRAILING_WHITESPACE)
-#set(CMAKE_C_COMPILER "${LLVM_PREFIX}/bin/clang")
-#set(CMAKE_CXX_COMPILER "${LLVM_PREFIX}/bin/clang++")
+execute_process(COMMAND brew --prefix llvm OUTPUT_VARIABLE LLVM_PREFIX OUTPUT_STRIP_TRAILING_WHITESPACE)
+set(CMAKE_C_COMPILER "${LLVM_PREFIX}/bin/clang")
+set(CMAKE_CXX_COMPILER "${LLVM_PREFIX}/bin/clang++")
 
 project(tsa_test)
 

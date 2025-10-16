@@ -5,7 +5,7 @@
 #include "tsa.h"
 
 // Dummy TSA mutex struct - empty but supports CAPABILITY annotation
-typedef struct CAPABILITY("mutex") {
+typedef struct REENTRANT_CAPABILITY("mutex") {
     // Empty struct - the pthread_mutex_t will be typecast to this
 } tsa_mutex_t;
 
