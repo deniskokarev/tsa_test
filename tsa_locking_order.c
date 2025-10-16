@@ -66,6 +66,29 @@ void incorrect_locking_order(void) {
     printf("Thread %p: unlocked both\n", (void*)pthread_self());
 }
 
+// INCORRECT: Violates locking order (B before A) - TSA should warn
+static void lock_a_after_b(void) REQUIRES(mutex_b) {
+    tsa_lock(mutex_a);  // Lock A while B already locked
+    shared_data_b++;
+    printf("Thread %p: locked B, data_b = %d\n", (void*)pthread_self(), shared_data_b);
+
+    shared_data_a++;
+    printf("Thread %p: locked A, data_a = %d\n", (void*)pthread_self(), shared_data_a);
+
+    // Some work with both resources
+    usleep(1000);
+
+    tsa_unlock(mutex_a);
+    printf("Thread %p: unlocked both\n", (void*)pthread_self());
+}
+
+void incorrect_locking_order2(void) REQUIRES(mutex_a)
+{
+    tsa_lock(mutex_b);
+    lock_a_after_b();
+    tsa_unlock(mutex_b);
+}
+
 // Function that requires both locks to be held
 void process_data(void) REQUIRES(mutex_a, mutex_b) {
     shared_data_a += shared_data_b;
