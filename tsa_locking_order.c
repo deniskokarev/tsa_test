@@ -136,7 +136,7 @@ int main(void) {
     printf("\n=== INCORRECT USAGE EXAMPLES (will generate TSA warnings) ===\n");
     printf("4. Incorrect locking order (B before A):\n");
     // Uncomment to see TSA warnings:
-    // incorrect_locking_order();
+    incorrect_locking_order();
     
     printf("5. Missing required locks:\n");
     // Uncomment to see TSA warnings:
